@@ -1,4 +1,5 @@
 const userModel = require("../models/user.model");
+const tokenBlackListModel=require("../models/blacklist.model")
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 /**
@@ -98,10 +99,36 @@ async function loginUserController(req, res) {
 }
 
 /**
- * 
+ * @name logOutUserController
+ * @description user logout their creadential
+ * @access Public
  */
+async function logOutUserController(req, res) {
+  try {
+    const token = req.cookies.token || req.headers.authorization?.split(" ")[1];
 
+    if (!token)
+      return res.status(400).json({
+        message: "No token found",
+      });
+
+    await tokenBlackListModel.create({ token });
+
+    res.clearCookie("token");
+
+    res.status(200).json({
+      success: true,
+      message: "Logout successful",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+}
 module.exports = {
   registerUserController,
   loginUserController,
+  logOutUserController,
 };
