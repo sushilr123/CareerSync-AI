@@ -127,8 +127,33 @@ async function logOutUserController(req, res) {
     });
   }
 }
+
+/**
+ * @name getMeController
+ * @description  get the current logged in user details
+ * @access Private
+ */
+async function getMeController(req,res){
+  try {
+    const user = await userModel.findById(req.user.id).select("-password");
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+    res.status(200).json({
+      message: "User details fetched successfully",
+      user,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+} 
 module.exports = {
   registerUserController,
   loginUserController,
   logOutUserController,
+  getMeController,
 };
